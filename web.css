@@ -1,0 +1,15 @@
+/* Tab Tally on the web - on top of the extension's list.css. */
+.fav { display: none; }                          /* no site icons here, see web.js */
+.modes { display: none; }                        /* GitHub is the only way to sync here */
+.not-set-up :is(#stats, #foot, #empty, #export, #q, #forget, #sync-now) { display: none; }
+:root:not(.not-set-up) #welcome { display: none; }
+.adv, #forget { margin-top: 2px; }
+#forget { justify-self: start; }
+
+@media (max-width: 720px) {
+  .bar { gap: 10px; }
+  .page { flex-direction: column; align-items: flex-start; gap: 0; }
+  .host { display: block; max-width: 100%; }     /* stands in for the site icon */
+  .sync-dialog { padding: 18px 16px 16px; }
+  .fields input { font-size: 16px; }
+}

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Tab Tally</title>
+  <link rel="icon" href="icons/icon128.png">
+  <link rel="apple-touch-icon" href="icons/icon128.png">
+  <link rel="stylesheet" href="list.css">
+  <link rel="stylesheet" href="web.css">
+  <script src="web.js"></script>
+  <script type="module" src="list.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="" width="22" height="22">
+      <h1>Tab Tally</h1>
+    </div>
+    <input id="q" type="search" placeholder="Filter by title or URL" autocomplete="off" spellcheck="false" aria-label="Filter">
+    <div class="actions">
+      <button id="sync" type="button" title="Repository, token and passphrase">Sync</button>
+      <button id="export" type="button" title="Download everything as JSON">Export</button>
+      <button id="import" type="button" hidden title="Merge a Tab Tally JSON export or OneTab-style &quot;URL | Title&quot; lines">Import</button>
+      <button id="clear" type="button" class="danger" hidden title="Delete every saved page">Clear all</button>
+      <input id="file" type="file" accept=".json,.txt,application/json,text/plain" hidden>
+    </div>
+  </header>
+
+  <main>
+    <p id="stats" class="stats"></p>
+    <ol id="list" class="list" aria-label="Ranked pages"></ol>
+    <p id="nomatch" class="empty" hidden>No saved page matches the filter.</p>
+    <p id="insecure" class="empty" hidden><strong>This page needs https.</strong> Encryption and sync don't work over a plain http address.</p>
+    <div id="welcome" class="empty">
+      <p><strong>Connect this device to your list.</strong></p>
+      <p>It needs the private GitHub repository your computers sync with, a token for it and, if you use one, the passphrase.</p>
+      <p><button type="button" id="set-up" class="primary">Set up</button></p>
+    </div>
+    <div id="empty" class="empty" hidden>
+      <p><strong>Nothing in the list.</strong></p>
+      <p>Pages you close with the Tab Tally extension on a computer show up here after its next sync.</p>
+    </div>
+
+    <details id="archive-box" class="archive" hidden>
+      <summary>Archived on this device <span id="archive-count"></span></summary>
+      <p class="hint">Pages pushed out of sync storage when it filled up (Chrome allows extensions about 100 KB there).
+        They are kept only on this machine. Closing one of them again moves it back to the synced list with its points.</p>
+      <ol id="archive" class="list" aria-label="Archived pages"></ol>
+    </details>
+  </main>
+
+  <footer id="foot" class="foot"></footer>
+
+  <dialog id="sync-dialog" class="sync-dialog" aria-labelledby="sync-title">
+    <form id="sync-form" method="dialog">
+      <h2 id="sync-title">Your list on GitHub</h2>
+      <div class="modes">
+        <label class="mode"><input type="radio" name="mode" value="browser">
+          <span><strong>Browser sync</strong><small>Chrome or Brave sync. No setup, room for about 500 pages.</small></span></label>
+        <label class="mode"><input type="radio" name="mode" value="github">
+          <span><strong>Private GitHub repository</strong><small>Works in any browser, no size limit, keeps every version in the repo history.</small></span></label>
+      </div>
+      <div id="gh-fields" class="fields">
+        <label>Repository
+          <input id="gh-repo" placeholder="your-name/tab-tally-data" autocomplete="off" spellcheck="false"></label>
+        <label>Access token
+          <input id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false"></label>
+        <p class="hint">A fine-grained token for that one repository, with <em>Contents: Read and write</em>.
+          <a href="https://github.com/settings/personal-access-tokens/new?name=Tab+Tally+phone&amp;contents=write" target="_blank" rel="noopener">Create a token</a></p>
+        <label><span>Passphrase <span class="opt">(optional)</span></span>
+          <span class="pw"><input id="gh-pass" type="password" autocomplete="new-password" spellcheck="false"><button type="button" id="gh-pass-show" class="small">Show</button></span></label>
+        <p class="hint">Encrypts the file, so GitHub only stores unreadable data. Leave it empty if your computers don't use one.</p>
+        <details class="adv">
+          <summary>Advanced</summary>
+          <label>File in the repository
+            <input id="gh-path" placeholder="tab-tally.json" spellcheck="false"></label>
+          <label>Branch
+            <input id="gh-branch" placeholder="default branch" spellcheck="false"></label>
+        </details>
+        <button type="button" id="forget" class="small danger">Forget everything on this device</button>
+      </div>
+      <p id="sync-msg" class="sync-msg" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" id="sync-now">Sync now</button>
+        <span class="grow"></span>
+        <button type="button" id="sync-close">Close</button>
+        <button type="button" id="sync-save" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
